@@ -7,68 +7,30 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="dashboard">
-    <header>
-      <form class="search-form">
-        <label for="city-input" class="visually-hidden">Search city</label>
-        <input type="text" id="city-input" placeholder="Enter a city name..." required />
+  <header class="app-header">
+    <h1>WeatherNow</h1>
+    <button id="unit-toggle" type="button" class="unit-btn">°C / °F</button>
+  </header>
+
+  <main class="container">
+    <section class="search-section">
+      <form id="search-form" class="search-form">
+        <input
+          type="text"
+          id="city-input"
+          placeholder="Search city..."
+          aria-label="City name"
+        />
         <button type="submit">Search</button>
       </form>
-    </header>
-
-    <section class="current-weather" aria-label="Current weather">
-      <div class="weather-main">
-        <h1 class="city-name">Kumasi, Ghana</h1>
-        <p class="weather-condition">☀️ Sunny & Clear</p>
-      </div>
-      <div class="weather-stats">
-        <p class="current-temp">31°C</p>
-        <div class="extra-details">
-          <span>Wind: 14 km/h</span>
-          <span>Humidity: 62%</span>
-        </div>
-      </div>
+      <p id="search-error" class="error-msg" aria-live="polite"></p>
     </section>
 
-    <section class="forecast-section" aria-label="7-day forecast">
+    <section id="current-weather" class="current-card"></section>
+
+    <section class="forecast-section">
       <h2>7-Day Forecast</h2>
-      <div class="forecast-row">
-        <article class="forecast-card">
-          <p class="day">Wed</p>
-          <p class="icon">☀️</p>
-          <p class="temps"><span class="max">32°</span> / <span class="min">23°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Thu</p>
-          <p class="icon">⛅</p>
-          <p class="temps"><span class="max">30°</span> / <span class="min">22°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Fri</p>
-          <p class="icon">🌧️</p>
-          <p class="temps"><span class="max">28°</span> / <span class="min">21°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Sat</p>
-          <p class="icon">⛅</p>
-          <p class="temps"><span class="max">29°</span> / <span class="min">22°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Sun</p>
-          <p class="icon">☀️</p>
-          <p class="temps"><span class="max">31°</span> / <span class="min">23°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Mon</p>
-          <p class="icon">☀️</p>
-          <p class="temps"><span class="max">32°</span> / <span class="min">23°</span></p>
-        </article>
-        <article class="forecast-card">
-          <p class="day">Tue</p>
-          <p class="icon">🌦️</p>
-          <p class="temps"><span class="max">29°</span> / <span class="min">22°</span></p>
-        </article>
-      </div>
+      <div id="forecast-row" class="forecast-row"></div>
     </section>
   </main>
 
