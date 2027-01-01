@@ -1,13 +1,38 @@
-let currentUnit = "C";
+const SAVED_KEY = "weathernow_saved_cities";
+const LAST_CITY_KEY = "weathernow_last_city";
+const UNIT_KEY = "weathernow_unit";
+
+let currentUnit = loadFromStorage(UNIT_KEY, "C");
+let savedCities = loadFromStorage(SAVED_KEY, []);
+let currentCityInfo = null; // { name, lat, lon }
 let weatherData = null;
 
 const currentWeatherEl = document.getElementById("current-weather");
 const forecastRowEl = document.getElementById("forecast-row");
+const savedCitiesEl = document.getElementById("saved-cities");
 const unitToggleBtn = document.getElementById("unit-toggle");
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchErrorEl = document.getElementById("search-error");
 const searchBtn = searchForm.querySelector('button[type="submit"]');
+
+function loadFromStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    console.warn(`Could not read ${key} from localStorage`, err);
+    return fallback;
+  }
+}
+
+function saveToStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.warn(`Could not save ${key} to localStorage`, err);
+  }
+}
 
 function toFahrenheit(celsius) {
   return Math.round((celsius * 9) / 5 + 32);
@@ -20,16 +45,15 @@ function formatTemp(tempC) {
   return `${Math.round(tempC)}°C`;
 }
 
-// Updated for Open-Meteo WMO weather_code numbers
 function getWeatherEmoji(code) {
-  if (code === 0) return "☀️"; // Clear sky
-  if (code >= 1 && code <= 3) return "⛅"; // Mainly clear / partly cloudy / overcast
-  if (code === 45 || code === 48) return "🌫️"; // Fog
-  if (code >= 51 && code <= 57) return "🌦️"; // Drizzle
-  if (code >= 61 && code <= 67) return "🌧️"; // Rain
-  if (code >= 71 && code <= 77) return "❄️"; // Snow
-  if (code >= 80 && code <= 82) return "🌧️"; // Rain showers
-  if (code >= 95 && code <= 99) return "⛈️"; // Thunderstorm
+  if (code === 0) return "☀️";
+  if (code >= 1 && code <= 3) return "⛅";
+  if (code === 45 || code === 48) return "🌫️";
+  if (code >= 51 && code <= 57) return "🌦️";
+  if (code >= 61 && code <= 67) return "🌧️";
+  if (code >= 71 && code <= 77) return "❄️";
+  if (code >= 80 && code <= 82) return "🌧️";
+  if (code >= 95 && code <= 99) return "⛈️";
   return "🌤️";
 }
 
@@ -58,24 +82,55 @@ function getConditionCategory(code) {
 
 function updateBackground(code) {
   document.body.classList.remove("bg-sunny", "bg-cloudy", "bg-rain");
-  const category = getConditionCategory(code);
-  document.body.classList.add(`bg-${category}`);
+  document.body.classList.add(`bg-${getConditionCategory(code)}`);
 }
 
-// 1. Geocoding API: City name -> latitude & longitude
+function isCitySaved(cityObj) {
+  if (!cityObj) return false;
+  return savedCities.some(
+    (item) => item.name.toLowerCase() === cityObj.name.toLowerCase()
+  );
+}
+
+function renderSavedCities() {
+  if (!savedCities.length) {
+    savedCitiesEl.innerHTML = "";
+    return;
+  }
+
+  savedCitiesEl.innerHTML = savedCities
+    .map(
+      (city, index) => `
+      <div class="city-chip">
+        <button
+          type="button"
+          class="chip-load-btn"
+          data-index="${index}"
+          aria-label="Load weather for ${city.name}"
+        >
+          ${city.name}
+        </button>
+        <button
+          type="button"
+          class="chip-remove-btn"
+          data-remove="${index}"
+          aria-label="Remove ${city.name} from saved cities"
+        >
+          ×
+        </button>
+      </div>
+    `
+    )
+    .join("");
+}
+
 async function getCoordinates(city) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
   const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Could not reach the location service.");
-  }
+  if (!response.ok) throw new Error("Could not reach the location service.");
 
   const data = await response.json();
-
-  if (!data.results || data.results.length === 0) {
-    return null;
-  }
+  if (!data.results || data.results.length === 0) return null;
 
   const place = data.results[0];
   return {
@@ -85,19 +140,13 @@ async function getCoordinates(city) {
   };
 }
 
-// 2. Forecast API: latitude & longitude -> current + 7-day weather
 async function getWeather(lat, lon) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
   const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Could not fetch weather forecast.");
-  }
-
+  if (!response.ok) throw new Error("Could not fetch weather forecast.");
   return await response.json();
 }
 
-// Convert Open-Meteo JSON into the same shape as Week 2's sampleWeather
 function mapApiToWeatherData(cityLabel, apiJson) {
   return {
     current: {
@@ -119,10 +168,21 @@ function mapApiToWeatherData(cityLabel, apiJson) {
 }
 
 function renderCurrent(data) {
+  const alreadySaved = isCitySaved(currentCityInfo);
   currentWeatherEl.innerHTML = `
     <div class="current-top">
       <div>
-        <h2>${data.city}</h2>
+        <div class="city-heading-row">
+          <h2>${data.city}</h2>
+          <button
+            id="save-city-btn"
+            type="button"
+            class="save-city-btn"
+            ${alreadySaved ? "disabled" : ""}
+          >
+            ${alreadySaved ? "Saved ✓" : "+ Save city"}
+          </button>
+        </div>
         <p class="condition-text">${getWeatherEmoji(data.weatherCode)} ${data.conditionText}</p>
       </div>
       <div class="temp-display">${formatTemp(data.tempC)}</div>
@@ -133,12 +193,23 @@ function renderCurrent(data) {
     </div>
   `;
   updateBackground(data.weatherCode);
+
+  const saveBtn = document.getElementById("save-city-btn");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", () => {
+      if (!currentCityInfo || isCitySaved(currentCityInfo)) return;
+      savedCities.push(currentCityInfo);
+      saveToStorage(SAVED_KEY, savedCities);
+      renderSavedCities();
+      renderCurrent(data);
+    });
+  }
 }
 
 function renderForecast(days) {
   forecastRowEl.innerHTML = days
     .map((day) => {
-      const dayName = new Date(day.date + "T00:00:00").toLocaleDateString("en-IN", {
+      const dayName = new Date(day.date + "T00:00:00").toLocaleDateString("en-GB", {
         weekday: "short"
       });
       return `
@@ -154,10 +225,10 @@ function renderForecast(days) {
 }
 
 function renderDashboard() {
+  unitToggleBtn.textContent = currentUnit === "C" ? "Switch to °F" : "Switch to °C";
   if (!weatherData) return;
   renderCurrent(weatherData.current);
   renderForecast(weatherData.daily);
-  unitToggleBtn.textContent = currentUnit === "C" ? "Switch to °F" : "Switch to °C";
 }
 
 function setLoading(isLoading) {
@@ -170,23 +241,13 @@ function setLoading(isLoading) {
   }
 }
 
-async function loadWeatherForCity(city) {
+async function loadWeatherByCoords(cityObj) {
   setLoading(true);
   try {
-    const coords = await getCoordinates(city);
-
-    if (!coords) {
-      searchErrorEl.textContent = "City not found. Please check the spelling and try again.";
-      currentWeatherEl.innerHTML = "";
-      forecastRowEl.innerHTML = "";
-      weatherData = null;
-      return;
-    }
-
-    const apiJson = await getWeather(coords.lat, coords.lon);
-    console.log("Open-Meteo response:", apiJson);
-
-    weatherData = mapApiToWeatherData(coords.name, apiJson);
+    const apiJson = await getWeather(cityObj.lat, cityObj.lon);
+    currentCityInfo = cityObj;
+    saveToStorage(LAST_CITY_KEY, cityObj);
+    weatherData = mapApiToWeatherData(cityObj.name, apiJson);
     renderDashboard();
   } catch (error) {
     console.error(error);
@@ -199,23 +260,66 @@ async function loadWeatherForCity(city) {
   }
 }
 
+async function loadWeatherForCity(city) {
+  setLoading(true);
+  try {
+    const coords = await getCoordinates(city);
+    if (!coords) {
+      searchErrorEl.textContent = "City not found. Please check the spelling and try again.";
+      currentWeatherEl.innerHTML = "";
+      forecastRowEl.innerHTML = "";
+      weatherData = null;
+      return;
+    }
+    await loadWeatherByCoords(coords);
+  } catch (error) {
+    console.error(error);
+    searchErrorEl.textContent = "Network error: unable to load weather. Check your connection and try again.";
+    currentWeatherEl.innerHTML = "";
+    forecastRowEl.innerHTML = "";
+    weatherData = null;
+    setLoading(false);
+  }
+}
+
 unitToggleBtn.addEventListener("click", () => {
   currentUnit = currentUnit === "C" ? "F" : "C";
+  saveToStorage(UNIT_KEY, currentUnit);
   renderDashboard();
 });
 
 searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const typedCity = cityInput.value.trim();
-
   if (!typedCity) {
     searchErrorEl.textContent = "Please enter a city name before searching.";
     return;
   }
-
   await loadWeatherForCity(typedCity);
   cityInput.value = "";
 });
 
-// Load a default live city when the page opens
-loadWeatherForCity("Kumasi");
+savedCitiesEl.addEventListener("click", (event) => {
+  const loadBtn = event.target.closest("[data-index]");
+  const removeBtn = event.target.closest("[data-remove]");
+
+  if (loadBtn) {
+    const cityObj = savedCities[Number(loadBtn.dataset.index)];
+    if (cityObj) loadWeatherByCoords(cityObj);
+  } else if (removeBtn) {
+    const idx = Number(removeBtn.dataset.remove);
+    savedCities.splice(idx, 1);
+    saveToStorage(SAVED_KEY, savedCities);
+    renderSavedCities();
+    if (weatherData) renderCurrent(weatherData.current);
+  }
+});
+
+// Initial load: render saved chips and open last searched city (or Kumasi)
+renderSavedCities();
+const lastCity = loadFromStorage(LAST_CITY_KEY, null);
+if (lastCity && lastCity.lat && lastCity.lon) {
+  loadWeatherByCoords(lastCity);
+} else {
+  loadWeatherForCity("Kumasi");
+}

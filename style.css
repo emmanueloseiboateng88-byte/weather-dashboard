@@ -1,3 +1,39 @@
+:root {
+  --bg-page: #f1f5f9;
+  --surface: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border: #cbd5e1;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+body.bg-sunny {
+  background-color: #fef9c3;
+}
+
+body.bg-cloudy {
+  background-color: #e2e8f0;
+}
+
+body.bg-rain {
+  background-color: #cbd5e1;
+}
+
 .container {
   max-width: 960px;
   margin: 0 auto;
@@ -5,55 +41,126 @@
 }
 
 .app-header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.5rem;
 }
 
 .app-header h1 {
   margin: 0;
+  font-size: 1.75rem;
 }
 
 .unit-btn {
-  background-color: royalblue;
-  color: white;
+  background-color: var(--accent);
+  color: #ffffff;
   border: none;
   padding: 0.55rem 1rem;
   border-radius: 8px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.unit-btn:hover {
+  background-color: var(--accent-hover);
 }
 
 .search-form {
   display: flex;
   gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 
 .search-form input {
   flex: 1;
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.95rem;
   border-radius: 8px;
-  border: 1px solid silver;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  font-size: 1rem;
 }
 
 .search-form button {
-  padding: 0.7rem 1.25rem;
+  padding: 0.75rem 1.35rem;
   border-radius: 8px;
   border: none;
-  background-color: steelblue;
-  color: white;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.search-form button:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.search-form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.error-msg {
+  color: #b91c1c;
+  font-size: 0.9rem;
+  min-height: 1.2rem;
+  margin: 0;
+}
+
+/* Saved Cities */
+.saved-section {
+  margin: 0.75rem 0 1rem;
+}
+
+.saved-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.city-chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chip-load-btn {
+  background: none;
+  border: none;
+  padding: 0.35rem 0.65rem 0.35rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
   cursor: pointer;
 }
 
+.chip-remove-btn {
+  background: none;
+  border: none;
+  padding: 0.35rem 0.65rem 0.35rem 0.25rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.chip-remove-btn:hover {
+  color: #b91c1c;
+}
+
+/* Current Weather Card */
 .current-card {
-  background-color: white;
-  border-radius: 12px;
-  padding: 1.25rem 1.5rem;
+  background-color: var(--surface);
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
   margin: 1rem 0 1.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
 .current-top {
@@ -63,48 +170,142 @@
   gap: 1rem;
 }
 
+.city-heading-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.city-heading-row h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.save-city-btn {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+  border-radius: 6px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-city-btn:disabled {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+  cursor: default;
+}
+
+.condition-text {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
 .temp-display {
-  font-size: 2.5rem;
+  font-size: 2.75rem;
   font-weight: 700;
+  line-height: 1;
 }
 
 .current-details {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.5rem;
-  margin-top: 0.75rem;
+  margin-top: 1rem;
+  color: var(--text-muted);
 }
 
-.forecast-row {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-}
-
-.forecast-card {
-  flex: 1 0 110px;
-  background-color: white;
-  border-radius: 10px;
-  padding: 0.9rem;
-  text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-}
-
-.error-msg {
-  color: crimson;
-  font-size: 0.9rem;
-  min-height: 1.2rem;
+.current-details p {
   margin: 0;
 }
 
-body.bg-sunny {
-  background-color: lightyellow;
+/* 7-Day Forecast */
+.forecast-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
 }
 
-body.bg-cloudy {
-  background-color: whitesmoke;
+.forecast-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
-body.bg-rain {
-  background-color: lightgray;
+.forecast-card {
+  background-color: var(--surface);
+  border-radius: 12px;
+  padding: 0.9rem 0.65rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.forecast-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.forecast-emoji {
+  margin: 0.25rem 0;
+  font-size: 1.4rem;
+}
+
+.forecast-temp {
+  margin: 0.25rem 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.forecast-condition {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Keyboard Focus Accessibility */
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Mobile Responsive Polish (375px+) */
+@media (max-width: 768px) {
+  .forecast-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header,
+  .container {
+    padding: 1rem;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .current-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .temp-display {
+    font-size: 2.2rem;
+  }
+
+  .forecast-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
 }
